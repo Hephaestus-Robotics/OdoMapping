@@ -22,30 +22,82 @@ public readonly struct Vector3Double : IEquatable<Vector3Double>, IFormattable
     // Constants
     // ------------------------------------------------------------------
     
+    /// <summary>
+    /// The vector (0, 0, 0).
+    /// </summary>
     public static Vector3Double Zero  => default;
+    
+    /// <summary>
+    /// The vector (1, 1, 1).
+    /// </summary>
     public static Vector3Double One   => new(1, 1, 1);
+    
+    /// <summary>
+    /// The vector (1, 0, 0).  In ROS (REP-103), forward.
+    /// </summary>
     public static Vector3Double UnitX => new(1, 0, 0);
+    
+    /// <summary>
+    /// The vector (0, 1, 0).  In ROS (REP-103), left.
+    /// </summary>
     public static Vector3Double UnitY => new(0, 1, 0);
+    
+    /// <summary>
+    /// The vector (0, 0, 1).  In ROS (REP-103), up.
+    /// </summary>
     public static Vector3Double UnitZ => new(0, 0, 1);
     
     // ------------------------------------------------------------------
     // Operators
     // ------------------------------------------------------------------
     
+    /// <summary>
+    /// Adds two vectors component-wise.
+    /// </summary>
     public static Vector3Double operator +(Vector3Double a, Vector3Double b) =>
         new(a.X + b.X, a.Y + b.Y, a.Z + b.Z);
+    
+    /// <summary>
+    /// Subtracts <paramref name="right"/> from <paramref name="left"/> component-wise.
+    /// </summary>
     public static Vector3Double operator -(Vector3Double a, Vector3Double b) =>
         new(a.X - b.X, a.Y - b.Y, a.Z - b.Z);
+    
+    /// <summary>
+    /// Negates each component.
+    /// </summary>
     public static Vector3Double operator -(Vector3Double v) =>
         new(-v.X, -v.Y, -v.Z);
+    
+    /// <summary>
+    /// Multiplies each component by a scalar.
+    /// </summary>
     public static Vector3Double operator *(Vector3Double v, double s) =>
         new(v.X * s, v.Y * s, v.Z * s);
+    
+    /// <summary>
+    /// Multiplies each component by a scalar.
+    /// </summary>
     public static Vector3Double operator *(double s, Vector3Double v) =>
         v * s;
+    
+    /// <summary>
+    /// Divides each component by a scalar.  Dividing by zero produces infinities or NaN,
+    /// as with <see cref="System.Numerics.Vector3"/>; no exception is thrown.
+    /// </summary>
+    /// <returns></returns>
     public static Vector3Double operator /(Vector3Double v, double s) =>
         new(v.X / s, v.Y / s, v.Z / s);
+    
+    /// <summary>
+    /// Exact component-wise comparison using <c>==</c> (NaN is never equal).
+    /// </summary>
     public static bool operator ==(Vector3Double a, Vector3Double b) =>
         a.X == b.X && a.Y == b.Y && a.Z == b.Z;
+    
+    /// <summary>
+    /// Negation of <c>==</c>.
+    /// </summary>
     public static bool operator !=(Vector3Double a, Vector3Double b) =>
         !(a == b);
     
@@ -79,11 +131,18 @@ public readonly struct Vector3Double : IEquatable<Vector3Double>, IFormattable
     /// </summary>
     public double LengthSquared() => Dot(this, this);
     
+    /// <summary>
+    /// True when every component of this vector is within <paramref name="tolerance"/>
+    /// of the corresponding component of <paramref name="other"/>.
+    /// </summary>
     public bool ApproximatelyEquals(Vector3Double other, double tolerance) =>
         Math.Abs(X - other.X) <= tolerance &&
         Math.Abs(Y - other.Y) <= tolerance &&
         Math.Abs(Z - other.Z) <= tolerance;
     
+    /// <summary>
+    /// Deconstructs into components, so <c>var (x, y, z) = v;</c> works.
+    /// </summary>
     public void Deconstruct(out double x, out double y, out double z)
     {
         x = X;
@@ -95,27 +154,51 @@ public readonly struct Vector3Double : IEquatable<Vector3Double>, IFormattable
     // Static Methods
     // ------------------------------------------------------------------
     
+    /// <summary>
+    /// The dot product of two vectors.
+    /// </summary>
     public static double Dot(Vector3Double left, Vector3Double right) =>
         left.X * right.X + left.Y * right.Y + left.Z * right.Z;
     
+    /// <summary>
+    /// The cross product of two vectors (right-handed).
+    /// </summary>
     public static Vector3Double Cross(Vector3Double left, Vector3Double right) =>
         new(
             left.Y * right.Z - left.Z * right.Y,
             left.Z * right.X - left.X * right.Z,
             left.X * right.Y - left.Y * right.X);
     
+    /// <summary>
+    /// Returns a unit vector in the same direction.  A zero vector produces NaN components,
+    /// as with <see cref="System.Numerics.Vector3.Normalize"/>.
+    /// </summary>
     public static Vector3Double Normalize(Vector3Double value) =>
         value / value.Length();
     
+    /// <summary>
+    /// Linear interpolation.  Written as a(1 - t) + bt so that t = 0 and t = 1
+    /// return the endpoints exactly.
+    /// </summary>
     public static Vector3Double Lerp(Vector3Double a, Vector3Double b, double t) =>
         a * (1.0 - t) + b * t;
     
+    /// <summary>
+    /// The distance between two points.
+    /// </summary>
     public static double Distance(Vector3Double a, Vector3Double b) =>
         (a - b).Length();
     
+    /// <summary>
+    /// The squared distance between two points.
+    /// </summary>
     public static double DistanceSquared(Vector3Double a, Vector3Double b) =>
         (a - b).LengthSquared();
     
+    /// <summary>
+    /// Rotates a vector by a quaternion, as <see cref="System.Numerics.Vector3.Transform(Vector3, Quaternion)"/>
+    /// does.  Assumes <paramref name="rotation"/> is a unit quaternion.
+    /// </summary>
     public static Vector3Double Transform(Vector3Double value, QuaternionDouble rotation)
     {
         var u = new Vector3Double(rotation.X, rotation.Y, rotation.Z);
@@ -127,18 +210,32 @@ public readonly struct Vector3Double : IEquatable<Vector3Double>, IFormattable
     // Equality, Hashing, Formatting
     // ------------------------------------------------------------------
     
+    /// <summary>
+    /// Exact component-wise equality using <see cref="double.Equals(double)"/> (NaN equals NaN).
+    /// </summary>
     public bool Equals(Vector3Double other) =>
         X.Equals(other.X) && Y.Equals(other.Y) && Z.Equals(other.Z);
     
+    /// <inheritdoc/>
     public override bool Equals(object? obj) =>
         obj is Vector3Double other && Equals(other);
     
+    /// <inheritdoc/>
     public override int GetHashCode() => HashCode.Combine(X, Y, Z);
     
+    /// <summary>
+    /// Formats as &lt;X, Y, Z&gt; using the current culture, like <see cref="System.Numerics.Vector3"/>.
+    /// </summary>
     public override string ToString() => ToString("G", CultureInfo.CurrentCulture);
     
+    /// <summary>
+    /// Formats each component with <paramref name="format"/> using the current culture.
+    /// </summary>
     public string ToString(string? format) => ToString(format, CultureInfo.CurrentCulture);
     
+    /// <summary>
+    /// Formats each component with <paramref name="format"/> and <paramref name="formatProvider"/>.
+    /// </summary>
     public string ToString(string? format, IFormatProvider? formatProvider)
     {
         string separator = NumberFormatInfo.GetInstance(formatProvider).NumberGroupSeparator;
