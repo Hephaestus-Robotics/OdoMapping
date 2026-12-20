@@ -7,7 +7,7 @@
         x:Class="HodoMapping.Views.MainWindow"
         x:DataType="vm:MainWindowBinder"
         Icon="/Assets/avalonia-logo.ico"
-        Title="HodoMapping">
+        Title="OdoMapping">
 
     <Design.DataContext>
         <!-- This only sets the DataContext for the previewer in an IDE,

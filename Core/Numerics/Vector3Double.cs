@@ -1,8 +1,7 @@
-﻿using System;
-using System.Globalization;
+﻿using System.Globalization;
 using System.Numerics;
 
-namespace HodoMapping.Core.Numerics;
+namespace Core.Numerics;
 
 public readonly struct Vector3Double : IEquatable<Vector3Double>, IFormattable
 {

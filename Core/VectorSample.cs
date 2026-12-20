@@ -1,5 +1,5 @@
-﻿using HodoMapping.Core.Numerics;
+﻿using Core.Numerics;
 
-namespace HodoMapping.Core;
+namespace Core;
 
 public readonly record struct VectorSample(Timestamp Stamp, string FrameId, Vector3Double Value);

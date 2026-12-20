@@ -1,6 +1,6 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "HodoMapping", "HodoMapping\HodoMapping.csproj", "{D3925D2B-032D-4069-ABAB-6292B85AA457}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "OdoMapping", "OdoMapping\OdoMapping.csproj", "{D3925D2B-032D-4069-ABAB-6292B85AA457}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "OrthoOrientation", "OrthoOrientation\OrthoOrientation.csproj", "{B5AC1F99-207C-4E37-B0F3-BEB9CB726CEB}"
 EndProject

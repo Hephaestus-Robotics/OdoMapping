@@ -1,8 +1,6 @@
-﻿using System;
+﻿using Core.Numerics;
 
-using HodoMapping.Core.Numerics;
-
-namespace HodoMapping.Core;
+namespace Core;
 
 public sealed record SensorMount
 {

@@ -1,7 +1,6 @@
-﻿using System;
-using System.Globalization;
+﻿using System.Globalization;
 
-namespace HodoMapping.Core;
+namespace Core;
 
 public struct Timestamp(long Nanoseconds) : IComparable<Timestamp>
 {
