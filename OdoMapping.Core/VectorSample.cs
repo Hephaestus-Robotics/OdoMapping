@@ -1,5 +1,5 @@
-﻿using Core.Numerics;
+﻿using OdoMapping.Core.Numerics;
 
-namespace Core;
+namespace OdoMapping.Core;
 
 public readonly record struct VectorSample(Timestamp Stamp, string FrameId, Vector3Double Value);

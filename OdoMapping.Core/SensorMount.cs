@@ -1,6 +1,6 @@
-﻿using Core.Numerics;
+﻿using OdoMapping.Core.Numerics;
 
-namespace Core;
+namespace OdoMapping.Core;
 
 public sealed record SensorMount
 {

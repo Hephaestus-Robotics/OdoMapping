@@ -1,6 +1,6 @@
 ﻿using System.Globalization;
 
-namespace Core;
+namespace OdoMapping.Core;
 
 /// <summary>
 /// A point in time, stored as a whole number of nanoseconds since the Unix epoch

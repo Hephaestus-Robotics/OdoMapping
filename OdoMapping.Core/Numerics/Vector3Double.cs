@@ -1,7 +1,7 @@
 ﻿using System.Globalization;
 using System.Numerics;
 
-namespace Core.Numerics;
+namespace OdoMapping.Core.Numerics;
 
 public readonly struct Vector3Double : IEquatable<Vector3Double>, IFormattable
 {

@@ -1,7 +1,7 @@
 ﻿using System.Globalization;
 using System.Numerics;
 
-namespace Core.Numerics;
+namespace OdoMapping.Core.Numerics;
 
 /// <summary>
 /// A quaternion with double-precision components, used to represent 3D rotations.

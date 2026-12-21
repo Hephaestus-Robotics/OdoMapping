@@ -8,7 +8,7 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PeriPose", "PeriPose\PeriPo
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ParaVeil", "ParaVeil\ParaVeil.csproj", "{A051EB51-E0EE-4514-AE62-0934C2F94C75}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Core", "Core\Core.csproj", "{92223E96-FCCD-4BBE-9A7E-EBD118A047C6}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "OdoMapping.Core", "OdoMapping.Core\OdoMapping.Core.csproj", "{92223E96-FCCD-4BBE-9A7E-EBD118A047C6}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
