@@ -6,6 +6,7 @@
         <BuiltInComInteropSupport>true</BuiltInComInteropSupport>
         <ApplicationManifest>app.manifest</ApplicationManifest>
         <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+        <RootNamespace>HodoMapping</RootNamespace>
     </PropertyGroup>
 
     <ItemGroup>
@@ -28,6 +29,6 @@
     </ItemGroup>
 
     <ItemGroup>
-      <ProjectReference Include="..\Core\Core.csproj" />
+      <ProjectReference Include="..\OdoMapping.Core\OdoMapping.Core.csproj" />
     </ItemGroup>
 </Project>

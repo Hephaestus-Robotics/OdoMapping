@@ -1,6 +1,4 @@
-﻿using HodoMapping.Core;
-
-namespace OrthoOrientation;
+﻿namespace OrthoOrientation;
 
 public interface IVectorSensorStream
 {
