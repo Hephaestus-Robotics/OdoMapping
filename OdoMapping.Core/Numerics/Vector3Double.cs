@@ -131,6 +131,11 @@ public readonly struct Vector3Double : IEquatable<Vector3Double>, IFormattable
     public double LengthSquared() => Dot(this, this);
     
     /// <summary>
+    /// True when no component is NaN or infinite.
+    /// </summary>
+    public bool IsFinite => double.IsFinite(X) && double.IsFinite(Y) && double.IsFinite(Z);
+    
+    /// <summary>
     /// True when every component of this vector is within <paramref name="tolerance"/>
     /// of the corresponding component of <paramref name="other"/>.
     /// </summary>

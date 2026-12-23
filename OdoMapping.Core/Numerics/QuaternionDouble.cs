@@ -44,14 +44,42 @@ public readonly struct QuaternionDouble : IEquatable<QuaternionDouble>, IFormatt
     public static QuaternionDouble Identity => new(0.0, 0.0, 0.0, 1.0);
     
     /// <summary>
-    /// A quaternion with all components zero.  Not a valid rotation.
+    /// A quaternion with all components zero.  Not a valid rotation, and not a safe "invalid"
+    /// marker either: <see cref="Vector3Double.Transform"/> returns its input unchanged for
+    /// it, so it silently acts like the identity. Use <see cref="Invalid"/> for that purpose.
     /// </summary>
     public static QuaternionDouble Zero => default;
+    
+    /// <summary>
+    /// The sentinel for "no valid rotation": all four components NaN.  NaN propagates through
+    /// every operation, so any result computed from it is also NaN and visibly invalid.
+    /// </summary>
+    /// <remarks>
+    /// Test with <see cref="IsValidRotation"/>, not with <c>==</c>: <c>NaN == NaN</c> is false,
+    /// so <c>q == Invalid</c> is never true.
+    /// </remarks>
+    public static QuaternionDouble Invalid => new(double.NaN, double.NaN, double.NaN, double.NaN);
+    
+    /// <summary>
+    /// Allowed deviation of |q|² from 1 for a quaternion to count as a rotation.  Generous
+    /// enough for values parsed from text or narrowed from single precision.
+    /// </summary>
+    public const double RotationTolerance = 1e-6;
     
     /// <summary>
     /// True when this is exactly the identity quaternion.
     /// </summary>
     public bool IsIdentity => this == Identity;
+    
+    /// <summary>
+    /// True when this is a usable rotation: all components finite and |q|² within
+    /// <see cref="RotationTolerance"/> of 1. False for <see cref="Invalid"/> and <see cref="Zero"/>.
+    /// </summary>
+    /// <remarks>
+    /// The single comparison covers every bad case: NaN fails any comparison, and an infinite
+    /// component makes |q|^2 infinite.
+    /// </remarks>
+    public bool IsValidRotation => Math.Abs(LengthSquared() - 1.0) <= RotationTolerance;
     
     /// <summary>
     /// The vector part (X, Y, Z).
@@ -185,6 +213,18 @@ public readonly struct QuaternionDouble : IEquatable<QuaternionDouble>, IFormatt
     /// </summary>
     public static QuaternionDouble Normalize(QuaternionDouble value) =>
         value * (1.0 / value.Length());
+    
+    /// <summary>
+    /// Returns <paramref name="value"/> normalized if it is a valid rotation
+    /// (see <see cref="IsValidRotation"/>); otherwise returns <see cref="Invalid"/>.
+    /// </summary>
+    /// <remarks>
+    /// Use this to accept rotations from outside (URDF, calibration files, messages): values
+    /// within tolerance have small rounding error removed, and anything further off is rejected
+    /// rather than silently rescaled into a rotation it was never meant to be.
+    /// </remarks>
+    public static QuaternionDouble NormalizeOrInvalid(QuaternionDouble value) =>
+        value.IsValidRotation ? Normalize(value) : Invalid;
     
     /// <summary>
     /// Negates the vector part.  For a unit quaternion this is the inverse rotation.

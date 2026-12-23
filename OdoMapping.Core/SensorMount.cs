@@ -10,8 +10,11 @@ public sealed record SensorMount
     private const double UnitTolerance = 1e-6;
     
     private readonly string _linkName = "";
+    private readonly Vector3Double _position;
     private readonly QuaternionDouble _nominalRotation = QuaternionDouble.Identity;
     private readonly QuaternionDouble _calibrationDelta = QuaternionDouble.Identity;
+    
+    private readonly MountValidation _status = MountValidation.Valid;
     
     /// <summary>
     /// Creates a mount from URDF values, with no calibration correction.
@@ -37,22 +40,44 @@ public sealed record SensorMount
     }
     
     /// <summary>
+    /// Every problem found in the inputs; <see cref="MountValidation.Valid"/> if none.
+    /// </summary>
+    public MountValidation Status => _status;
+    
+    /// <summary>
+    /// True when <see cref="Status"/> is <see cref="MountValidation.Valid"/>.
+    /// </summary>
+    public bool IsValid => _status == MountValidation.Valid;
+    
+    /// <summary>
     /// The sensor's URDF link name, for example <c>imu_left_link</c> or <c>lidar_link</c>.
     /// </summary>
     /// <returns>Link name if valid or "unnamed" if null or whitespace.</returns>
     public string LinkName
     {
         get => _linkName;
-        init => _linkName = string.IsNullOrWhiteSpace(value)
-            ? "unnamed"
-            : value;
+        init
+        {
+            _linkName = string.IsNullOrWhiteSpace(value)
+                ? "unnamed"
+                : value;
+            _status = WithFlag(_status, MountValidation.EmptyLinkName, string.IsNullOrWhiteSpace(value));
+        }
     }
     
     /// <summary>
     /// The sensor's origin in the <c>base_link</c> frame, in meters.  Used as-is from the URDF,
     /// since lever arms are the least observable parameters online.
     /// </summary>
-    public Vector3Double Position { get; init; }
+    public Vector3Double Position
+    {
+        get => _position;
+        init
+        {
+            _position = value;
+            _status = WithFlag(_status, MountValidation.NonFinitePosition, !value.IsFinite);
+        }
+    }
     
     /// <summary>
     /// The sensor's rotation relative to <c>base_link</c>, from the URDF.
@@ -60,7 +85,12 @@ public sealed record SensorMount
     public QuaternionDouble NominalRotation
     {
         get => _nominalRotation;
-        init => _nominalRotation = RequireUnit(value, nameof(NominalRotation));
+        init
+        {
+            _nominalRotation = QuaternionDouble.NormalizeOrInvalid(value);
+            _status = WithFlag(
+                _status, MountValidation.NominalRotationNotUnit, !_nominalRotation.IsValidRotation);
+        }
     }
     
     /// <summary>
@@ -70,7 +100,12 @@ public sealed record SensorMount
     public QuaternionDouble CalibrationDelta
     {
         get => _calibrationDelta;
-        init => _calibrationDelta = RequireUnit(value, nameof(CalibrationDelta));
+        init
+        {
+            _calibrationDelta = QuaternionDouble.NormalizeOrInvalid(value);
+            _status = WithFlag(
+                _status, MountValidation.CalibrationDeltaNotUnit, !_calibrationDelta.IsValidRotation);
+        }
     }
     
     /// <summary>
@@ -98,21 +133,6 @@ public sealed record SensorMount
     public Vector3Double ToSensor(Vector3Double bodyVector) =>
         Vector3Double.Transform(bodyVector, QuaternionDouble.Conjugate(Rotation));
     
-    /// <summary>
-    /// Checks that a quaternion is a valid rotation.
-    /// </summary>
-    private static QuaternionDouble RequireUnit(QuaternionDouble value, string propertyName)
-    {
-        double lengthSquared = value.LengthSquared();
-        
-        // Written so that NaN fails the check (any comparison with NaN is false).
-        if (!(Math.Abs(lengthSquared - 1.0) <= UnitTolerance))
-        {
-            throw new ArgumentException(
-                $"{propertyName} must be a unit quaternion; its squared length is {lengthSquared}.",
-                propertyName);
-        }
-        
-        return QuaternionDouble.Normalize(value);
-    }
+    private static MountValidation WithFlag(MountValidation status, MountValidation flag, bool set) =>
+        set ? status | flag : status & ~flag;
 }
